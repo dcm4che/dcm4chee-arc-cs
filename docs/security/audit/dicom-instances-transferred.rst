@@ -179,6 +179,7 @@ Message Structure
    ParticipantObjectTypeCodeRole, M, Report ⇒ '3'
    ParticipantObjectIDTypeCode, M, "EV (110180, DCM, 'Study Instance UID')"
    ParticipantObjectDetail, U, "| Base-64 encoded study date if Study has StudyDate(0008,0020) attribute
+   | Store objects and Retrieve cases (Q/R Move, Q/R Get, Export, WADO RS, WADO URI, XDSI Retrieve Imaging Document Set RAD-69) ⇒ Base-64 encoded StudyDescription(0008,1030), SeriesDescription(0008,103E) and Modality(0008,0060) with types 'StudyDescription', 'SeriesDescription' and 'Modality', if present in the objects. Values of the first object of the Study; Q/R Move on Patient level ⇒ one entry per distinct value of the objects of each Study. Proprietary extension, not defined in DICOM PS3.15
    | Store objects case ⇒ Base-64 encoded Access Control ID of the Series of stored objects, assigned by :doc:`../../networking/config/storeAccessControlIDRule` (s), with type 'SeriesAccessControlID'. One entry per distinct Access Control ID of all Series of the Study stored by the same source. 'NONE' for Series without Access Control ID. Not present in error case. Proprietary extension, not defined in DICOM PS3.15"
    ParticipantObjectDataLifeCycle, U, "| Store object case : OriginationCreation ⇒ '1'
    | Storage Commitment case : Verification ⇒ '4'
@@ -354,6 +355,11 @@ Using HTTP STOW
 Proprietary fields in Storage triggered audits
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+- StudyDescription
+- SeriesDescription
+- Modality
+- SeriesAccessControlID
+
 Objects of two Series of a Study received by DICOM C-STORE: Access Control ID 'restricted' assigned to one Series by a
 :doc:`../../networking/config/storeAccessControlIDRule`, no Access Control ID assigned to the other Series.
 
@@ -379,6 +385,9 @@ Objects of two Series of a Study received by DICOM C-STORE: Access Control ID 'r
         <ParticipantObjectIdentification ParticipantObjectID="1.3.12.2.1107.5.8.1.12345678.199508041416590859569" ParticipantObjectTypeCode="2" ParticipantObjectTypeCodeRole="3" ParticipantObjectDataLifeCycle="1">
             <ParticipantObjectIDTypeCode csd-code="110180" originalText="Study Instance UID" codeSystemName="DCM"/>
             <ParticipantObjectDetail type="StudyDate" value="MTk5NTA2MDI="/>
+            <ParticipantObjectDetail type="StudyDescription" value="Q1QgVGhvcmF4"/>
+            <ParticipantObjectDetail type="SeriesDescription" value="VGhvcmF4IDUuMCBCMzBm"/>
+            <ParticipantObjectDetail type="Modality" value="Q1Q="/>
             <ParticipantObjectDetail type="SeriesAccessControlID" value="Tk9ORQ=="/>
             <ParticipantObjectDetail type="SeriesAccessControlID" value="cmVzdHJpY3RlZA=="/>
             <ParticipantObjectDescription>
