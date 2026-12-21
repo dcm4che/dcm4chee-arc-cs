@@ -178,7 +178,8 @@ Message Structure
    ParticipantObjectTypeCode, M, System ⇒ '2'
    ParticipantObjectTypeCodeRole, M, Report ⇒ '3'
    ParticipantObjectIDTypeCode, M, "EV (110180, DCM, 'Study Instance UID')"
-   ParticipantObjectDetail, U, "Base-64 encoded study date if Study has StudyDate(0008,0020) attribute"
+   ParticipantObjectDetail, U, "| Base-64 encoded study date if Study has StudyDate(0008,0020) attribute
+   | Store objects case ⇒ Base-64 encoded Access Control ID of the Series of stored objects, assigned by :doc:`../../networking/config/storeAccessControlIDRule` (s), with type 'SeriesAccessControlID'. One entry per distinct Access Control ID of all Series of the Study stored by the same source. 'NONE' for Series without Access Control ID. Not present in error case. Proprietary extension, not defined in DICOM PS3.15"
    ParticipantObjectDataLifeCycle, U, "| Store object case : OriginationCreation ⇒ '1'
    | Storage Commitment case : Verification ⇒ '4'
    | For all other cases ⇒ This field is not present"
@@ -228,6 +229,7 @@ Using DICOM C-STORE
         <ParticipantObjectIdentification ParticipantObjectID="1.3.12.2.1107.5.8.1.12345678.199508041416590859569" ParticipantObjectTypeCode="2" ParticipantObjectTypeCodeRole="3" ParticipantObjectDataLifeCycle="1">
             <ParticipantObjectIDTypeCode csd-code="110180" originalText="Study Instance UID" codeSystemName="DCM"/>
             <ParticipantObjectDetail type="StudyDate" value="MTk5NTA2MDI="/>
+            <ParticipantObjectDetail type="SeriesAccessControlID" value="Tk9ORQ=="/>
             <ParticipantObjectDescription>
                 <Accession Number="SMS000018"/>
                 <SOPClass UID="1.2.840.10008.5.1.4.1.1.2" NumberOfInstances="9"/>
@@ -300,6 +302,7 @@ Using HL7 ORU
         </AuditSourceIdentification>
         <ParticipantObjectIdentification ParticipantObjectID="2.25.59010335110574257331553683944760036216" ParticipantObjectTypeCode="2" ParticipantObjectTypeCodeRole="3" ParticipantObjectDataLifeCycle="1">
             <ParticipantObjectIDTypeCode csd-code="110180" originalText="Study Instance UID" codeSystemName="DCM"/>
+            <ParticipantObjectDetail type="SeriesAccessControlID" value="Tk9ORQ=="/>
             <ParticipantObjectDescription>
                 <Accession Number="ACC1"/>
                 <SOPClass UID="1.2.840.10008.5.1.4.1.1.104.1" NumberOfInstances="1"/>
@@ -336,6 +339,7 @@ Using HTTP STOW
         <ParticipantObjectIdentification ParticipantObjectID="1.2.840.113674.1118.54.200" ParticipantObjectTypeCode="2" ParticipantObjectTypeCodeRole="3" ParticipantObjectDataLifeCycle="1">
             <ParticipantObjectIDTypeCode csd-code="110180" originalText="Study Instance UID" codeSystemName="DCM"/>
             <ParticipantObjectDetail type="StudyDate" value="MTk5NTA3MjU="/>
+            <ParticipantObjectDetail type="SeriesAccessControlID" value="Tk9ORQ=="/>
             <ParticipantObjectDescription>
                 <Accession Number="GE0002"/>
                 <SOPClass UID="1.2.840.10008.5.1.4.1.1.4" NumberOfInstances="18"/>
@@ -344,6 +348,47 @@ Using HTTP STOW
         <ParticipantObjectIdentification ParticipantObjectID="GE1118^^^DCM4CHEE.C920706B.null" ParticipantObjectTypeCode="1" ParticipantObjectTypeCodeRole="1">
             <ParticipantObjectIDTypeCode csd-code="2" originalText="Patient Number" codeSystemName="RFC-3881"/>
             <ParticipantObjectName>BUXTON^STEVEN</ParticipantObjectName>
+        </ParticipantObjectIdentification>
+    </AuditMessage>
+
+Proprietary fields in Storage triggered audits
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Objects of two Series of a Study received by DICOM C-STORE: Access Control ID 'restricted' assigned to one Series by a
+:doc:`../../networking/config/storeAccessControlIDRule`, no Access Control ID assigned to the other Series.
+
+.. code-block:: xml
+
+    <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    <AuditMessage
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.dcm4che.org/DICOM/audit-message.rnc">
+        <EventIdentification EventActionCode="C" EventDateTime="2026-12-21T10:46:08.679+01:00" EventOutcomeIndicator="0">
+            <EventID csd-code="110104" codeSystemName="DCM" originalText="DICOM Instances Transferred"/>
+        </EventIdentification>
+        <ActiveParticipant UserID="DCM4CHEE" AlternativeUserID="27558" UserIsRequestor="false" UserTypeCode="2" NetworkAccessPointID="localhost" NetworkAccessPointTypeCode="1">
+            <RoleIDCode csd-code="110152" codeSystemName="DCM" originalText="Destination Role ID"/>
+            <UserIDTypeCode csd-code="110119" codeSystemName="DCM" originalText="Station AE Title"/>
+        </ActiveParticipant>
+        <ActiveParticipant UserID="STORESCU" UserIsRequestor="true" UserTypeCode="2" NetworkAccessPointID="view-localhost" NetworkAccessPointTypeCode="1">
+            <RoleIDCode csd-code="110153" codeSystemName="DCM" originalText="Source Role ID"/>
+            <UserIDTypeCode csd-code="110119" codeSystemName="DCM" originalText="Station AE Title"/>
+        </ActiveParticipant>
+        <AuditSourceIdentification AuditSourceID="dcm4chee-arc">
+            <AuditSourceTypeCode csd-code="4"/>
+        </AuditSourceIdentification>
+        <ParticipantObjectIdentification ParticipantObjectID="1.3.12.2.1107.5.8.1.12345678.199508041416590859569" ParticipantObjectTypeCode="2" ParticipantObjectTypeCodeRole="3" ParticipantObjectDataLifeCycle="1">
+            <ParticipantObjectIDTypeCode csd-code="110180" originalText="Study Instance UID" codeSystemName="DCM"/>
+            <ParticipantObjectDetail type="StudyDate" value="MTk5NTA2MDI="/>
+            <ParticipantObjectDetail type="SeriesAccessControlID" value="Tk9ORQ=="/>
+            <ParticipantObjectDetail type="SeriesAccessControlID" value="cmVzdHJpY3RlZA=="/>
+            <ParticipantObjectDescription>
+                <Accession Number="SMS000018"/>
+                <SOPClass UID="1.2.840.10008.5.1.4.1.1.2" NumberOfInstances="9"/>
+            </ParticipantObjectDescription>
+        </ParticipantObjectIdentification>
+        <ParticipantObjectIdentification ParticipantObjectID="SMS530102^^^DCM4CHEE.95FB6349.06B2DF89" ParticipantObjectTypeCode="1" ParticipantObjectTypeCodeRole="1">
+            <ParticipantObjectIDTypeCode csd-code="2" originalText="Patient Number" codeSystemName="RFC-3881"/>
+            <ParticipantObjectName>COTTA^ANNA</ParticipantObjectName>
         </ParticipantObjectIdentification>
     </AuditMessage>
 
@@ -374,6 +419,7 @@ Applicable for `Re-import Study <https://petstore.swagger.io/index.html?url=http
         <ParticipantObjectIdentification ParticipantObjectID="1.2.840.113674.1118.54.200" ParticipantObjectTypeCode="2" ParticipantObjectTypeCodeRole="3" ParticipantObjectDataLifeCycle="1">
             <ParticipantObjectIDTypeCode csd-code="110180" originalText="Study Instance UID" codeSystemName="DCM"/>
             <ParticipantObjectDetail type="StudyDate" value="MTk5NTA3MjU="/>
+            <ParticipantObjectDetail type="SeriesAccessControlID" value="Tk9ORQ=="/>
             <ParticipantObjectDescription>
                 <Accession Number="GE0002"/>
                 <SOPClass UID="1.2.840.10008.5.1.4.1.1.4" NumberOfInstances="18"/>
@@ -973,6 +1019,7 @@ Applicable for `Import Reports of Study from AGFA IMPAX <https://petstore.swagge
         <ParticipantObjectIdentification ParticipantObjectID="1.2.840.113543.6.6.4.1.623691791684870846611353555872217279695" ParticipantObjectTypeCode="2" ParticipantObjectTypeCodeRole="3" ParticipantObjectDataLifeCycle="1">
             <ParticipantObjectIDTypeCode csd-code="110180" originalText="Study Instance UID" codeSystemName="DCM"/>
             <ParticipantObjectDetail type="StudyDate" value="MjAwNTEyMDU="/>
+            <ParticipantObjectDetail type="SeriesAccessControlID" value="Tk9ORQ=="/>
             <ParticipantObjectDescription>
                 <Accession/>
                 <SOPClass UID="1.2.840.10008.5.1.4.1.1.6.1" NumberOfInstances="5"/>
